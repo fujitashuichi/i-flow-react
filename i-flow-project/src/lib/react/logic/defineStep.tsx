@@ -1,6 +1,7 @@
+import { useContextManager } from "../../data/useContextManager";
 import type { StepPayload } from "../types/common.types";
 import type { DefineStep, DefineStepProps, StepComponent } from "../types/defineStep.types";
-import { completeStep } from "./completeStep";
+import { createCompleteStep } from "./completeStep";
 
 /**
  * 
@@ -19,18 +20,20 @@ import { completeStep } from "./completeStep";
  * })
  */
 
-export const defineStep: DefineStep = <
+export const defineStep: DefineStep = function<
   TContext extends StepPayload,
   TOutput extends StepPayload
 >(
   { name, View }: DefineStepProps<TContext, TOutput>
-) => {
-  // contextを履歴から取得する。プロトタイプ思案中は動作しないダミーを置く
-  const currentContext = {} as unknown as TContext;
-  
+) {
   const component: StepComponent = () => {
+    const { getCurrentContext, addHistory } = useContextManager();
+    
+    const context = getCurrentContext();
+    const complete = createCompleteStep(name, addHistory);
+
     return (
-      <View context={currentContext} complete={completeStep} />
+      <View context={context as unknown as TContext} complete={complete} />
     )
   };
 
